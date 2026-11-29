@@ -14,8 +14,17 @@ SELECT
 o.order_id,
 COUNT(*) AS item_count,
 SUM(o.freight_value) AS total_freight,
-COUNT(o.freight_value) AS items_with_freight
+COUNT(o.freight_value) AS items_with_freight,
+-- Added: Sum the weight of all items in the order and convert grams to kilograms.
+-- Leave the total NULL if any item has a missing, zero, or negative weight.
+CASE
+WHEN COUNT(CASE WHEN p.product_weight_g > 0 THEN 1 END) = COUNT(*)
+THEN SUM(p.product_weight_g) / 1000.0
+END AS total_product_weight_kg
 FROM olist.order_items AS o
+-- Added: Get each item's weight from the products table.
+LEFT JOIN olist.products AS p
+ON o.product_id = p.product_id
 GROUP BY o.order_id
 )
 -- This is the outcome Michelle will model.
@@ -33,12 +42,18 @@ WHEN CAST(ord.order_delivered_customer_date AS date)
 ELSE 0
 END AS late_delivery,
 item_totals.item_count,
-item_totals.total_freight
+item_totals.total_freight,
+-- Added: Return the customer's state and total product weight for each order.
+cust.customer_state,
+item_totals.total_product_weight_kg
 FROM olist.orders AS ord
 INNER JOIN ranked_reviews AS r
 ON ord.order_id = r.order_id
 INNER JOIN item_totals
 ON ord.order_id = item_totals.order_id
+-- Added: Get the customer's state and keep the order if no customer row matches.
+LEFT JOIN olist.customers AS cust
+ON ord.customer_id = cust.customer_id
 -- Keep delivered orders with a valid review and complete delivery and freight data.
 WHERE r.review_rank = 1
 AND r.review_score IN (1, 2, 3, 4, 5)
