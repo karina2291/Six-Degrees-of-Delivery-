@@ -25,24 +25,34 @@ Install the required Python libraries in the terminal using:
 pip install -r requirements.txt
 ```
 ## Data Load
-SQL queries used to extract data are located in notebooks/sql/olist_analysis_data.sql 
+The notebook runs [`sql/olist_analysis_data.sql`](sql/olist_analysis_data.sql) against the course Olist PostgreSQL database. The verified SQL pull returned 95,824 unique delivered orders, including 12,272 with a 1–2 star review (12.8%).
+
+Before launching VS Code or your notebook server, set `DATABASE_URL` in that process's environment using the course database settings. Use the format `postgresql+psycopg2://USER:PASSWORD@HOST:PORT/DATABASE` and URL-encode special characters in the username or password. Keep your actual credentials local.
+
+**macOS (zsh)** (run from the repository root)
+
+```bash
+read -rs "DATABASE_URL?Database URL: "
+export DATABASE_URL
+code .
+```
+
+**Windows PowerShell** (run from the repository root)
+
+```powershell
+$env:DATABASE_URL = Read-Host "Database URL" -MaskInput
+code .
+```
+
+The macOS example uses zsh and the Windows example uses PowerShell 7. Launch a fresh VS Code session so the notebook kernel inherits the variable.
 
 ## Run the Analysis
-  Open the Jupyter notebook in notebooks/
-  Select the appropriate Python kernal
-  Run all cells in order
-  Review generated results in outputs/
->
+Open `notebooks/logistic_regression.ipynb`, select the `.venv` kernel, and click **Restart & Run All**. The connection cell should print `Connected to PostgreSQL.` Check the data validation cell and confirm the CSVs appear in `outputs/`.
+
 A random seed of 42 is used in the analysis to make random results identical everytime.
 ```python
 import numpy as np
 np.random.seed(42)
-```
- The parameter random_state= 42 is used
-
- Python dependencies were generated using:
-```bash
-pip freeze > requirements.txt
 ```
 ## Where the Results Live
   data/ — raw inputs (gitignored if >50MB)
