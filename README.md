@@ -27,20 +27,22 @@ pip install -r requirements.txt
 ## Data Load
 The notebook runs [`sql/olist_analysis_data.sql`](sql/olist_analysis_data.sql) against the course Olist PostgreSQL database. The verified SQL pull returned 95,824 unique delivered orders, including 12,272 with a 1–2 star review (12.8%).
 
-Before launching VS Code or your notebook server, set `DATABASE_URL` in that process's environment using the course database settings. Use the format `postgresql+psycopg2://USER:PASSWORD@HOST:PORT/DATABASE` and URL-encode special characters in the username or password. Keep your actual credentials local.
+For the standard course setup, open the notebook and run it directly. It uses local PostgreSQL on port 5432, database `BAN5003`, and your local username by default. You can override individual settings with `PGHOST`, `PGPORT`, `PGDATABASE`, or `PGUSER`.
+
+For a custom connection URL, set `OLIST_DATABASE_URL` before launching VS Code or your notebook server. Use the format `postgresql+psycopg2://USER:PASSWORD@HOST:PORT/DATABASE` and URL-encode special characters in the username or password. Keep your actual credentials local.
 
 **macOS (zsh)** (run from the repository root)
 
 ```bash
-read -rs "DATABASE_URL?Database URL: "
-export DATABASE_URL
+read -rs "OLIST_DATABASE_URL?Database URL: "
+export OLIST_DATABASE_URL
 code .
 ```
 
 **Windows PowerShell** (run from the repository root)
 
 ```powershell
-$env:DATABASE_URL = Read-Host "Database URL" -MaskInput
+$env:OLIST_DATABASE_URL = Read-Host "Database URL" -MaskInput
 code .
 ```
 
